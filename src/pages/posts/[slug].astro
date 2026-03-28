@@ -1,0 +1,80 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+---
+
+<Layout title={`${post.data.title} — tuly notes`} description={post.data.title}>
+  <article>
+    <header style="margin-bottom: 2.5rem;">
+      <time
+        datetime={post.data.date.toISOString()}
+        style="display: block; color: var(--fg-muted); font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.75rem;"
+      >
+        {formatDate(post.data.date)}
+      </time>
+      <h1 style="margin: 0; font-size: 1.4rem; font-weight: 500; line-height: 1.4;">
+        {post.data.title}
+      </h1>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <footer style="margin-top: 3rem;">
+      <a href="/" style="color: var(--fg-muted); font-size: 0.85rem;">← 所有文章</a>
+    </footer>
+  </article>
+</Layout>
+
+<style>
+  .prose :global(p) {
+    margin: 0 0 1.5rem 0;
+  }
+  .prose :global(h2) {
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin: 2.5rem 0 1rem;
+    color: var(--fg);
+  }
+  .prose :global(h3) {
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 2rem 0 0.75rem;
+  }
+  .prose :global(blockquote) {
+    border-left: 2px solid var(--border);
+    margin: 0 0 1.5rem 0;
+    padding-left: 1.25rem;
+    color: var(--fg-muted);
+    font-style: italic;
+  }
+  .prose :global(ul), .prose :global(ol) {
+    margin: 0 0 1.5rem 1.5rem;
+  }
+  .prose :global(li) {
+    margin-bottom: 0.4rem;
+  }
+  .prose :global(hr) {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+</style>
